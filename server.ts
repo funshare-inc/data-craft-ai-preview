@@ -31,7 +31,7 @@ async function startServer() {
       });
 
       const mailOptions = {
-        from: `"${name}" <${email}>`,
+        from: { name: String(name ?? ""), address: String(email ?? "") },
         to: "help@funshare.co.kr",
         subject: `[문의] ${subject}`,
         text: `성함: ${name}\n이메일: ${email}\n\n내용:\n${message}`,
