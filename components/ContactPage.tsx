@@ -1,19 +1,16 @@
 
 import React, { useState } from 'react';
 import { Mail, MapPin, Phone, Clock, Send, ChevronDown, Loader2, CheckCircle2 } from 'lucide-react';
-import { Language } from '../App';
+import type { Language } from '../App';
+import { EMPTY_CONTACT_FORM, formAfterSend, sendContact } from './contactForm';
+import { ContactFailedNotice } from './ContactFailedNotice';
 
 interface ContactPageProps {
   language: Language;
 }
 
 export const ContactPage: React.FC<ContactPageProps> = ({ language }) => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    type: '비즈니스 도입 문의',
-    message: ''
-  });
+  const [formData, setFormData] = useState(EMPTY_CONTACT_FORM);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -24,28 +21,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ language }) => {
     }
 
     setStatus('loading');
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          subject: formData.type,
-          message: formData.message
-        })
-      });
-
-      if (response.ok) {
-        setStatus('success');
-        setFormData({ name: '', email: '', type: '비즈니스 도입 문의', message: '' });
-      } else {
-        setStatus('error');
-      }
-    } catch (error) {
-      console.error('Submission error:', error);
-      setStatus('error');
-    }
+    const result = await sendContact(formData);
+    setStatus(result);
+    setFormData((now) => formAfterSend(now, result));
   };
   const t = {
     badge: "Get in Touch",
@@ -61,6 +39,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ language }) => {
     labelType: language === 'ko' ? "문의 유형" : "Inquiry Type",
     labelContent: language === 'ko' ? "문의 내용 *" : "Message *",
     btnSend: language === 'ko' ? "메시지 전송하기" : "Send Message",
+    btnRetry: language === 'ko' ? "다시 시도하기" : "Try Again",
     faqTitle: language === 'ko' ? "자주 묻는 질문" : "FAQ",
     faqDesc: language === 'ko' ? "문의 전 FAQ를 확인하시면 더 빠르게 도움을 받으실 수 있습니다." : "Check our FAQ for quick answers before contacting us.",
   };
@@ -183,16 +162,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ language }) => {
                       </>
                     ) : (
                       <>
-                        {t.btnSend}
+                        {status === 'error' ? t.btnRetry : t.btnSend}
                         <Send size={20} />
                       </>
                     )}
                   </button>
-                  {status === 'error' && (
-                    <p className="text-rose-400 text-sm text-center font-bold">
-                      {language === 'ko' ? '전송에 실패했습니다. 잠시 후 다시 시도해주세요.' : 'Failed to send. Please try again later.'}
-                    </p>
-                  )}
+                  {status === 'error' && <ContactFailedNotice language={language} />}
                 </form>
               )}
             </div>
