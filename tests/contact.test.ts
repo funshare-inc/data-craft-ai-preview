@@ -1,3 +1,4 @@
+import { inspect } from 'node:util'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { Request, Response } from 'express'
@@ -53,6 +54,22 @@ describe('문의 받기', () => {
   it('보내다 실패하면 500 이다', async () => {
     sendMail.mockRejectedValue(new Error('down'))
     expect(await ask(ENV)).toEqual({ status: 500, body: { success: false, message: 'Failed to send email' } })
+  })
+
+  it('보냈거나 실패했거나 설정이 없거나, 이름 · 메일 · 제목 · 본문이 로그에 남지 않는다', async () => {
+    await ask(ENV)
+    sendMail.mockRejectedValue(Object.assign(new Error('550 <a@example.com> rejected'), { code: 'EENVELOPE', responseCode: 550 }))
+    await ask(ENV)
+    await ask({ ...ENV, SMTP_HOST: '' })
+    const logged = [...vi.mocked(console.log).mock.calls, ...vi.mocked(console.error).mock.calls].map((args) => inspect(args)).join('\n')
+    for (const secret of ['김문의', 'a@example.com', '기타', '첫 줄']) expect(logged).not.toContain(secret)
+    expect(logged).toContain('EENVELOPE 550')
+  })
+
+  it('코드가 없는 오류는 UNKNOWN 으로만 남긴다', async () => {
+    sendMail.mockRejectedValue(new Error('a@example.com'))
+    await ask(ENV)
+    expect(vi.mocked(console.error).mock.calls).toEqual([['Error sending email:', 'UNKNOWN']])
   })
 })
 

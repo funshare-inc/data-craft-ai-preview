@@ -16,12 +16,19 @@ export function contactMailer(env: NodeJS.ProcessEnv): SendContactMail | null {
   return (mail) => transporter.sendMail(mail);
 }
 
-/** 문의 양식 받기. 보내지 못했으면 성공으로 답하지 않는다(보낸 사람이 접수된 줄 안다). */
+/** 로그에 남길 꼴. 메일 서버의 오류 글에는 보낸 사람의 주소가 실릴 수 있어 오류 코드만 남긴다. */
+function mailErrorTag(error: unknown): string {
+  const { code, responseCode } = (error ?? {}) as { code?: unknown; responseCode?: unknown };
+  return [code, responseCode].filter((part) => part !== undefined).join(" ") || "UNKNOWN";
+}
+
+/**
+ * 문의 양식 받기. 보내지 못했으면 성공으로 답하지 않는다(보낸 사람이 접수된 줄 안다).
+ * 이름 · 메일 · 제목 · 본문은 서버 로그에 남기지 않는다.
+ */
 export function createContactHandler(mailer: () => SendContactMail | null) {
   return async (req: Request, res: Response) => {
     const { name, email, subject, message } = req.body;
-
-    console.log("Received contact form submission:", { name, email, subject, message });
 
     try {
       const send = mailer();
@@ -48,7 +55,7 @@ export function createContactHandler(mailer: () => SendContactMail | null) {
       });
       res.json({ success: true, message: "Email sent successfully" });
     } catch (error) {
-      console.error("Error sending email:", error);
+      console.error("Error sending email:", mailErrorTag(error));
       res.status(500).json({ success: false, message: "Failed to send email" });
     }
   };
