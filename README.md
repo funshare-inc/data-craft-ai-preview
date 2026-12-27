@@ -18,3 +18,5 @@ View your app in AI Studio: https://ai.studio/apps/608a5dc1-f3c4-49aa-8817-fa757
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+문의를 받을 서버 주소는 빌드할 때 `VITE_CONTACT_API` 로 줍니다. 비우면 문의 화면이 메일 앱을 엽니다(배포 기본).

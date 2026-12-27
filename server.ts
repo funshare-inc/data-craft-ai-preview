@@ -1,32 +1,25 @@
-import express from "express";
+import path from "node:path";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
-import { contactMailer, createContactHandler } from "./contactApi";
+import { contactMailer } from "./contactApi";
+import { createApp } from "./serverApp";
 
 dotenv.config();
 
 async function startServer() {
-  const app = express();
   const PORT = Number(process.env.PORT) || 3000;
 
-  app.use(express.json());
+  // 개발에서는 Vite 미들웨어가 화면을 주고, 운영에서는 빌드된 dist 를 준다.
+  const devMiddleware =
+    process.env.NODE_ENV !== "production"
+      ? (await createViteServer({ server: { middlewareMode: true }, appType: "spa" })).middlewares
+      : undefined;
 
-  // API Route for Contact Form
-  app.post("/api/contact", createContactHandler(() => contactMailer(process.env)));
-
-  // Vite middleware for development
-  if (process.env.NODE_ENV !== "production") {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: "spa",
-    });
-    app.use(vite.middlewares);
-  } else {
-    app.use(express.static("dist"));
-    app.get("*", (req, res) => {
-      res.sendFile("dist/index.html", { root: "." });
-    });
-  }
+  const app = createApp({
+    mailer: () => contactMailer(process.env),
+    staticDir: path.resolve("dist"),
+    devMiddleware,
+  });
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${PORT}`);
