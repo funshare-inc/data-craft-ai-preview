@@ -2,7 +2,7 @@ import path from "node:path";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
 import { contactMailer } from "./contactApi";
-import { createApp } from "./app";
+import { createApp } from "./serverApp";
 
 dotenv.config();
 

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { AddressInfo } from 'node:net'
 import type { Server } from 'node:http'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp } from '../app'
+import { createApp } from '../serverApp'
 
 const HTML = '<!doctype html><title>DataCraft</title>'
 const JS = 'console.log("app")'

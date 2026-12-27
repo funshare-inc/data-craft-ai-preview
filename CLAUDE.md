@@ -17,7 +17,7 @@ npm test          # 단위 시험 (vitest, tests/)
 
 React 19 + TypeScript + Vite로 구축된 **DataCraft AI 마케팅/랜딩 페이지**이며, Express 백엔드로 서빙됩니다.
 
-**서버 구조 (`server.ts` · `app.ts`):** Express가 API와 프론트엔드를 함께 처리합니다. 앱은 `app.ts` 의 `createApp` 이 만들고, 개발 모드에서는 Vite를 미들웨어로 붙이고(`middlewareMode: true`), 프로덕션에서는 정적 `dist/` 폴더를 서빙합니다. `vite dev`가 아닌 `tsx server.ts`로 실행됩니다.
+**서버 구조 (`server.ts` · `serverApp.ts`):** Express가 API와 프론트엔드를 함께 처리합니다. 앱은 `serverApp.ts` 의 `createApp` 이 만들고, 개발 모드에서는 Vite를 미들웨어로 붙이고(`middlewareMode: true`), 프로덕션에서는 정적 `dist/` 폴더를 서빙합니다. `vite dev`가 아닌 `tsx server.ts`로 실행됩니다.
 
 **라우팅:** React Router 없이 `App.tsx`의 `currentPage` 상태로만 페이지를 전환합니다. 네비게이션은 `onNavigate` prop으로 전달된 `setCurrentPage`를 호출하는 방식입니다. 페이지: `home`, `company`, `pricing`, `contact`.
 
