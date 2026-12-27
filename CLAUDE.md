@@ -10,9 +10,8 @@ npm run dev       # 개발 서버 실행 (Express + Vite 미들웨어) — http:
 npm run build     # Vite 프로덕션 빌드
 npm run preview   # 프로덕션 빌드 미리보기
 npm run lint      # TypeScript 타입 검사 (tsc --noEmit)
+npm test          # 단위 시험 (vitest, tests/)
 ```
-
-테스트 스위트는 없습니다.
 
 ## 아키텍처
 
@@ -26,7 +25,7 @@ React 19 + TypeScript + Vite로 구축된 **DataCraft AI 마케팅/랜딩 페이
 
 **스타일링:** Tailwind CSS는 npm 패키지가 아닌 `index.html`의 CDN으로 로드됩니다(`tailwind.config.js` 없음). 커스텀 유틸리티(`glass-card`, `purple-glow`, `animate-float`)는 `index.html`의 `<style>` 블록에 정의되어 있습니다. 애니메이션은 **Framer Motion**을 사용합니다.
 
-**문의 폼:** `ContactPage.tsx`가 Express 서버의 `/api/contact`로 POST 요청을 보내면 **nodemailer**로 이메일을 발송합니다. `SMTP_USER`가 설정되지 않은 경우 실제 발송 없이 성공으로 시뮬레이션됩니다.
+**문의 폼:** `ContactPage.tsx`가 Express 서버의 `/api/contact`로 POST 요청을 보내면 **nodemailer**로 이메일을 발송합니다. 받기와 보내기는 `contactApi.ts`에 있습니다. `SMTP_HOST` · `SMTP_USER` · `SMTP_PASS` 가운데 하나라도 비어 있으면 보내지 않고 503(`MAIL_NOT_CONFIGURED`)으로 실패를 알립니다.
 
 ## 환경 변수
 
