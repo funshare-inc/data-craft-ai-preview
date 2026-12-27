@@ -2,8 +2,9 @@
 import React, { useState } from 'react';
 import { Mail, MapPin, Phone, Clock, Send, ChevronDown, Loader2, CheckCircle2 } from 'lucide-react';
 import type { Language } from '../App';
-import { EMPTY_CONTACT_FORM, formAfterSend, sendContact } from './contactForm';
+import { EMPTY_CONTACT_FORM, formAfterSend, sendContact, type ContactResult } from './contactForm';
 import { ContactFailedNotice } from './ContactFailedNotice';
+import { ContactMailNotice } from './ContactMailNotice';
 
 interface ContactPageProps {
   language: Language;
@@ -11,7 +12,7 @@ interface ContactPageProps {
 
 export const ContactPage: React.FC<ContactPageProps> = ({ language }) => {
   const [formData, setFormData] = useState(EMPTY_CONTACT_FORM);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | ContactResult>('idle');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -168,6 +169,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ language }) => {
                     )}
                   </button>
                   {status === 'error' && <ContactFailedNotice language={language} />}
+                  {status === 'mailto' && <ContactMailNotice language={language} />}
                 </form>
               )}
             </div>
