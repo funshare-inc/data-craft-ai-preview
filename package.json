@@ -7,7 +7,7 @@
     "dev": "tsx server.ts",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit",
+    "lint": "tsc --noEmit && node scripts/check-boundaries.mjs",
     "test": "vitest run"
   },
   "dependencies": {
