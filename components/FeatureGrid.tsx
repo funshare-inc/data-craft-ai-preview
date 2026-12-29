@@ -553,7 +553,8 @@ const FormBuilderAnimation: React.FC = () => {
 const UltimateViewAnimation: React.FC = () => {
   const [activeTab, setActiveTab] = React.useState<'grid' | 'kanban' | 'gantt' | 'calendar' | 'dashboard'>('grid');
   const [selectedDay, setSelectedDay] = React.useState<number | null>(6);
-  const [timer, setTimer] = React.useState(0);
+  // 0 은 다음 탭으로 넘기는 때라 1 에서 시작한다. 0 이면 첫 탭(그리드)이 보이기 전에 넘어간다.
+  const [timer, setTimer] = React.useState(1);
   const [gridInput, setGridInput] = React.useState("");
 
   const dashboardStats = [
@@ -578,14 +579,15 @@ const UltimateViewAnimation: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
+  // 탭은 타이머가 바뀔 때만 넘긴다. activeTab 에도 걸면 넘긴 탭이 다시 탭을 넘겨, 타이머가 움직일 때까지 멈추지 않고 돈다.
   React.useEffect(() => {
     if (timer % 60 === 0) {
       const tabOrder: ('grid' | 'kanban' | 'gantt' | 'calendar' | 'dashboard')[] = ['grid', 'kanban', 'gantt', 'calendar', 'dashboard'];
-      const currentIndex = tabOrder.indexOf(activeTab);
-      const nextIndex = (currentIndex + 1) % tabOrder.length;
-      setActiveTab(tabOrder[nextIndex]);
+      setActiveTab(current => tabOrder[(tabOrder.indexOf(current) + 1) % tabOrder.length]);
     }
-    
+  }, [timer]);
+
+  React.useEffect(() => {
     // Grid typing simulation
     if (activeTab === 'grid') {
       const phase = timer % 60;

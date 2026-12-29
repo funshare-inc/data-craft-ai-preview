@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// 화면 흐름: 메뉴로 네 화면을 오가기 · 언어 바꾸기 · 문의 보내기(성공 · 실패 · 받을 서버 없음).
+// 화면 흐름: 메뉴로 네 화면을 오가기 · 첫 화면의 저절로 넘어가는 탭 · 언어 바꾸기 · 문의 보내기(성공 · 실패 · 받을 서버 없음).
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
@@ -19,6 +19,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
@@ -57,6 +58,30 @@ describe('메뉴', () => {
     go('가격')
     const marked = menu().getAllByRole('button').filter((button) => button.className.includes('underline')).map((button) => button.textContent)
     expect(marked).toEqual(['가격'])
+  })
+})
+
+describe('첫 화면의 데이터 보기 소개', () => {
+  /** 켜져 있는 탭의 이름 */
+  const shown = () => {
+    const bar = screen.getByText('그리드').closest('button')!.parentElement!
+    return Array.from(bar.querySelectorAll('button')).filter((tab) => tab.className.includes('text-indigo-600')).map((tab) => tab.textContent)
+  }
+  const pass = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
+
+  // 타이머가 멈춰 있는 동안 탭이 탭을 다시 넘기면 이 시험은 끝나지 않는다(그리는 일이 스스로를 다시 부른다)
+  it('그리드에서 시작해, 때가 될 때마다 탭이 하나씩만 넘어간다', () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    render(<App />)
+    expect(shown()).toEqual(['그리드'])
+    pass(5_800)
+    expect(shown()).toEqual(['그리드'])
+    pass(100)
+    expect(shown()).toEqual(['칸반'])
+    pass(3_900)
+    expect(shown()).toEqual(['칸반'])
+    pass(100)
+    expect(shown()).toEqual(['간트'])
   })
 })
 
