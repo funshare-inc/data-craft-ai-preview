@@ -105,7 +105,8 @@ export function createContactHandler(mailer: () => SendContactMail | null) {
 
   return async (req: Request, res: Response) => {
     const verdict = limit(req.ip ?? "unknown", Date.now());
-    if (!verdict.allowed) {
+    // 이 저장소의 타입 검사는 느슨해(strict 아님) `!` 로는 갈래가 좁혀지지 않는다.
+    if (verdict.allowed === false) {
       res.setHeader("Retry-After", String(verdict.retryAfterSec));
       res.status(429).json({ success: false, code: "TOO_MANY_REQUESTS", message: "Too many inquiries. Try again later." });
       return;
