@@ -94,6 +94,15 @@ describe('운영 서버의 문의 길', () => {
     expect(await response.json()).toMatchObject({ success: false, code: 'MAIL_NOT_CONFIGURED' })
     expect(sendMail).not.toHaveBeenCalled()
   })
+
+  it('본문이 없거나 꼴이 틀리면 400 으로 답하고 보내지 않는다', async () => {
+    const empty = await fetch(`${origin}/api/contact`, { method: 'POST' })
+    expect(empty.status).toBe(400)
+    expect(await empty.json()).toMatchObject({ success: false, code: 'INVALID_INPUT' })
+    const badMail = await contact({ ...body, email: 'not-an-email' })
+    expect(badMail.status).toBe(400)
+    expect(sendMail).not.toHaveBeenCalled()
+  })
 })
 
 describe('개발 미들웨어가 있을 때', () => {
